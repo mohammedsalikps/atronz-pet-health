@@ -12,6 +12,27 @@ rule-based rather than produced by a model. The `/social` route is a "coming
 soon" placeholder; the social app is a separate repository,
 [atronz-pet-social](https://github.com/mohammedsalikps/atronz-pet-social).
 
+## Screenshots
+
+The app running on its bundled mock data, captured from the production build
+(`npm run build`, served with `vite preview`) in headless Chromium at a
+390 x 844 phone viewport. The demo pet photos are remote images that were not
+reachable where these were captured, so the avatars show the app's built-in
+initials fallback.
+
+<table>
+  <tr>
+    <td align="center"><img src="docs/screenshots/overview.png" width="200" alt="Overview screen"><br><sub>Overview</sub></td>
+    <td align="center"><img src="docs/screenshots/health.png" width="200" alt="Health screen"><br><sub>Health: wellness score</sub></td>
+    <td align="center"><img src="docs/screenshots/nutrition.png" width="200" alt="Nutrition screen"><br><sub>Nutrition: today's food</sub></td>
+  </tr>
+  <tr>
+    <td align="center"><img src="docs/screenshots/litter.png" width="200" alt="Litter screen"><br><sub>Litter (cat selected)</sub></td>
+    <td align="center"><img src="docs/screenshots/my-pets.png" width="200" alt="My Pets screen"><br><sub>My Pets</sub></td>
+    <td></td>
+  </tr>
+</table>
+
 ## Branding
 
 The official Atronz Innovations logo is the single source for every brand
