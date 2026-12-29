@@ -1,10 +1,16 @@
 # Atronz Pet Health App
 
-Premium pet-health dashboard. React + TypeScript + Vite + Tailwind CSS, structured
-so the same `dist/` build can be wrapped as an Android APK with Capacitor later.
+Premium pet-health dashboard. React + TypeScript + Vite + Tailwind CSS, with the
+same `dist/` build wrapped as an Android app by the Capacitor project in `android/`.
 
-**Status: Step 7 — production-polished, ready for Capacitor packaging.**
+**Status: frontend prototype running on mock data.**
 All five screens complete (Overview, Health, Nutrition, Litter, My Pets).
+There is no backend, no authentication and no real collar or litter-tray
+hardware: telemetry comes from `src/data/mockData.ts` and the "Simulate"
+buttons, state is held in memory and resets on reload, and the insight copy is
+rule-based rather than produced by a model. The `/social` route is a "coming
+soon" placeholder; the social app is a separate repository,
+[atronz-pet-social](https://github.com/mohammedsalikps/atronz-pet-social).
 
 ## Branding
 
@@ -136,6 +142,20 @@ Insight copy is rule-based and safety-bounded: observations only ("outside the
 usual baseline"), soft next steps ("consider monitoring", "contact your
 veterinarian if the change continues"), and never a diagnosis.
 
+## Architecture
+
+```mermaid
+flowchart TD
+  Mock["src/data/mockData.ts<br/>raw telemetry per pet"] --> Api["src/lib/api.ts<br/>fetchBootstrap()"]
+  Api --> Ctx["AppDataContext<br/>pets, telemetry, alerts, simulations (in memory)"]
+  Sim["src/lib/simulation.ts<br/>demo simulations"] --> Ctx
+  Ctx --> Derive["Derivation layer (src/lib)<br/>healthScore, metrics, insights, trends, nutrition, litter"]
+  Derive --> Pages["Pages (HashRouter)<br/>Overview, Health, Nutrition, Litter, My Pets"]
+  Pages --> UI["Components<br/>cards, dialogs, inline-SVG TrendChart"]
+  Pages -- "user actions" --> Ctx
+  Build["vite build -> dist/"] --> Cap["Capacitor Android shell<br/>(android/, WebView)"]
+```
+
 ## Run it locally
 
 ```bash
@@ -197,9 +217,27 @@ src/
 `src/lib/api.ts` is the only seam. Replace the body of `fetchBootstrap()` with
 real `fetch` calls that return the same shapes and nothing else changes.
 
-## Android packaging (later step)
+## Testing / verification
 
-The groundwork is already in place:
+There is no automated test suite. The checks that exist, and that were run on
+Node.js 22:
+
+```bash
+npm ci
+npm run lint     # tsc -b --noEmit (type-check only)
+npm run build    # tsc -b, then vite build into dist/
+```
+
+Both run in CI on every push to `main` and on pull requests
+(`.github/workflows/ci.yml`). The Android/Gradle build is not part of CI. See
+[CONTRIBUTING.md](CONTRIBUTING.md) for the setup and the checks to run before a
+pull request.
+
+## Android packaging
+
+The Capacitor Android project is committed under `android/`
+(`applicationId` `com.atronz.pethealth`, min SDK 22, target SDK 34). What makes
+the web build work inside a WebView:
 
 - `capacitor.config.ts` with `appId: com.atronz.pethealth` and `webDir: dist`
 - `base: './'` for production builds, so assets resolve inside a WebView
@@ -207,11 +245,15 @@ The groundwork is already in place:
 - `env(safe-area-inset-*)` padding on the header and bottom nav
 - `@capacitor/core`, `@capacitor/cli` and `@capacitor/android` installed
 
-When we get there:
+After changing the web app, rebuild and copy it into the native project, then
+open it in Android Studio (requires the Android SDK):
 
 ```bash
-npx cap add android && npm run cap:sync && npm run cap:open
+npm run cap:sync && npm run cap:open
 ```
+
+No keystore or signing configuration is committed; packaged binaries are
+git-ignored.
 
 ## Charts
 
@@ -232,3 +274,8 @@ Defined in `tailwind.config.js`:
 - `charcoal-400…900` — text
 - `clay`, `gold` — sparing accents for negative trends and highlights
 - `shadow-card` / `shadow-pop` — soft elevation
+
+## License
+
+No license has been chosen yet; all rights reserved by the author until one is
+added.
